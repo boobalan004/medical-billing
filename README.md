@@ -1,7 +1,7 @@
 
   # Hospital Billing System UI
 
-  This is a code bundle for Hospital Billing System UI. The original project is available at https://www.figma.com/design/FwsR8zJ3ys0waXfoSKZ62a/Hospital-Billing-System-UI.
+  This is a code bundle for Hospital Billing System UI. The original project is available at https://www.myapp.com/design/FwsR8zJ3ys0waXfoSKZ62a/Hospital-Billing-System-UI.
 
   ## Running the code
 

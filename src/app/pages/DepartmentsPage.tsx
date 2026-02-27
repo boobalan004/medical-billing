@@ -76,9 +76,13 @@ export function DepartmentsPage() {
               onClick={() => toast.info(`Viewing ${dept.name} details`)}
               className="bg-white rounded-[16px] md:rounded-[20px] border border-slate-200 shadow-[0_8px_30px_rgba(0,0,0,0.08)] hover:shadow-[0_12px_40px_rgba(0,0,0,0.12)] transition-all duration-200 overflow-hidden cursor-pointer"
             >
-              <div className={`px-6 py-5 bg-gradient-to-r from-${dept.color}-100 to-${dept.color}-200 border-b border-slate-200`}>
+              <div className="px-6 py-5 border-b border-slate-200" style={{
+                backgroundImage: `linear-gradient(to right, ${dept.color === 'blue' ? 'rgb(219, 234, 254)' : dept.color === 'green' ? 'rgb(220, 252, 231)' : dept.color === 'purple' ? 'rgb(243, 232, 255)' : 'rgb(254, 245, 230)'}, ${dept.color === 'blue' ? 'rgb(191, 219, 254)' : dept.color === 'green' ? 'rgb(187, 247, 208)' : dept.color === 'purple' ? 'rgb(221, 214, 254)' : 'rgb(253, 230, 198)'})`
+              }}>
                 <div className="flex items-center gap-3">
-                  <div className={`w-12 h-12 bg-${dept.color}-500 rounded-[12px] flex items-center justify-center shadow-lg`}>
+                  <div className="w-12 h-12 rounded-[12px] flex items-center justify-center shadow-lg" style={{
+                    backgroundColor: dept.color === 'blue' ? 'rgb(59, 130, 246)' : dept.color === 'green' ? 'rgb(16, 185, 129)' : dept.color === 'purple' ? 'rgb(168, 85, 247)' : 'rgb(249, 115, 22)'
+                  }}>
                     <Icon className="w-6 h-6 text-white" />
                   </div>
                   <h3 className="text-lg font-bold text-slate-900">{dept.name}</h3>
@@ -106,8 +110,11 @@ export function DepartmentsPage() {
                   </div>
                   <div className="w-full bg-slate-200 rounded-full h-2">
                     <div
-                      className={`bg-${dept.color}-500 h-2 rounded-full transition-all duration-300`}
-                      style={{ width: `${(dept.available / dept.beds) * 100}%` }}
+                      className="h-2 rounded-full transition-all duration-300"
+                      style={{
+                        width: `${(dept.available / dept.beds) * 100}%`,
+                        backgroundColor: dept.color === 'blue' ? 'rgb(59, 130, 246)' : dept.color === 'green' ? 'rgb(16, 185, 129)' : dept.color === 'purple' ? 'rgb(168, 85, 247)' : 'rgb(249, 115, 22)'
+                      }}
                     ></div>
                   </div>
                 </div>

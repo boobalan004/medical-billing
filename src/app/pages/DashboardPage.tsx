@@ -149,10 +149,18 @@ export function DashboardPage() {
             <button
               key={index}
               onClick={action.action}
-              className={`bg-gradient-to-br from-${action.color}-50 to-${action.color}-100 hover:from-${action.color}-100 hover:to-${action.color}-200 rounded-[16px] p-4 border border-${action.color}-200 transition-all duration-200 group`}
+              className="rounded-[16px] p-4 transition-all duration-200 group border"
+              style={{
+                backgroundImage: `linear-gradient(to bottom right, ${action.color === 'blue' ? 'rgb(240, 249, 255)' : action.color === 'green' ? 'rgb(240, 253, 244)' : action.color === 'orange' ? 'rgb(255, 251, 235)' : 'rgb(243, 232, 255)'}, ${action.color === 'blue' ? 'rgb(219, 234, 254)' : action.color === 'green' ? 'rgb(220, 252, 231)' : action.color === 'orange' ? 'rgb(254, 243, 199)' : 'rgb(231, 206, 255)'})`,
+                borderColor: action.color === 'blue' ? 'rgb(191, 219, 254)' : action.color === 'green' ? 'rgb(187, 247, 208)' : action.color === 'orange' ? 'rgb(253, 186, 116)' : 'rgb(221, 214, 254)'
+              }}
             >
-              <Icon className={`w-6 h-6 text-${action.color}-600 mb-2 group-hover:scale-110 transition-transform`} />
-              <p className={`text-sm font-semibold text-${action.color}-900`}>{action.title}</p>
+              <Icon className="w-6 h-6 mb-2 group-hover:scale-110 transition-transform" style={{
+                color: action.color === 'blue' ? 'rgb(37, 99, 235)' : action.color === 'green' ? 'rgb(34, 197, 94)' : action.color === 'orange' ? 'rgb(234, 88, 12)' : 'rgb(147, 51, 234)'
+              }} />
+              <p className="text-sm font-semibold" style={{
+                color: action.color === 'blue' ? 'rgb(30, 58, 138)' : action.color === 'green' ? 'rgb(22, 101, 52)' : action.color === 'orange' ? 'rgb(146, 64, 14)' : 'rgb(88, 28, 135)'
+              }}>{action.title}</p>
             </button>
           );
         })}

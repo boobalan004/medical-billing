@@ -1,11 +1,14 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { Download, Edit, ArrowLeft, Printer } from 'lucide-react';
 import { toast } from 'sonner';
+import html2canvas from 'html2canvas';
+import jsPDF from 'jspdf';
 
 export function PreviewInvoicePage() {
   const location = useLocation();
   const navigate = useNavigate();
+  const invoiceRef = useRef<HTMLDivElement>(null);
   const { billingItems = [], patientData = {}, paymentMethod = 'Cash' } = location.state || {};
 
   const calculateSubtotal = () => {
@@ -34,11 +37,147 @@ export function PreviewInvoicePage() {
     return subtotal - discount + tax;
   };
 
-  const handleDownload = () => {
-    toast.success('Downloading invoice PDF...');
-    setTimeout(() => {
-      toast.success('Invoice downloaded successfully');
-    }, 1500);
+  const generateInvoiceNumber = () => {
+    return `INV-${Date.now().toString().slice(-6)}`;
+  };
+
+  const handleDownload = async () => {
+    if (!invoiceRef.current) {
+      toast.error('Invoice container not found');
+      return;
+    }
+
+    try {
+      toast.loading('Generating PDF...');
+
+      const invoiceNumber = generateInvoiceNumber();
+      const filename = `Invoice-${invoiceNumber}.pdf`;
+
+      // Clone the invoice element
+      const invoiceClone = invoiceRef.current.cloneNode(true) as HTMLElement;
+
+      // Convert all computed styles to inline styles to avoid oklch parsing
+      const convertStylesToInline = (element: HTMLElement) => {
+        const elements = [element, ...Array.from(element.querySelectorAll('*'))];
+        
+        elements.forEach((el) => {
+          const htmlEl = el as HTMLElement;
+          const computed = window.getComputedStyle(htmlEl);
+          
+          // Copy critical computed styles as inline to bypass CSS parsing
+          const stylesToCopy = [
+            'color',
+            'backgroundColor',
+            'borderColor',
+            'borderWidth',
+            'borderStyle',
+            'fontSize',
+            'fontWeight',
+            'fontFamily',
+            'lineHeight',
+            'textAlign',
+            'padding',
+            'margin',
+            'width',
+            'height',
+            'display',
+            'justifyContent',
+            'alignItems',
+            'gap',
+            'flexDirection',
+            'flexWrap',
+            'flex',
+            'opacity',
+            'boxShadow',
+            'borderRadius',
+            'overflow',
+            'textDecoration',
+            'textTransform',
+          ];
+
+          stylesToCopy.forEach((property) => {
+            const value = computed.getPropertyValue(property);
+            if (value && value !== 'none' && value !== '') {
+              htmlEl.style.setProperty(property, value, 'important');
+            }
+          });
+
+          // Remove classes to prevent recomputation
+          htmlEl.removeAttribute('class');
+        });
+      };
+
+      convertStylesToInline(invoiceClone);
+
+      // Create temporary container
+      const tempContainer = document.createElement('div');
+      tempContainer.style.position = 'fixed';
+      tempContainer.style.left = '-9999px';
+      tempContainer.style.top = '-9999px';
+      tempContainer.style.backgroundColor = '#ffffff';
+      tempContainer.style.padding = '0';
+      tempContainer.appendChild(invoiceClone);
+      document.body.appendChild(tempContainer);
+
+      // Wait for DOM to settle
+      await new Promise((resolve) => setTimeout(resolve, 300));
+
+      // Render to canvas without CSS parsing
+      const canvas = await html2canvas(tempContainer, {
+        scale: 2,
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: '#ffffff',
+        logging: false,
+        imageTimeout: 0,
+        removeContainer: false,
+        ignoreElements: (element: Element) => {
+          // Skip script and style tags
+          return element.tagName === 'SCRIPT' || element.tagName === 'STYLE';
+        },
+      });
+
+      // Clean up
+      document.body.removeChild(tempContainer);
+
+      // Get canvas dimensions
+      const imgData = canvas.toDataURL('image/jpeg', 0.98);
+      const imgWidth = 210; // A4 width in mm
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+      // Create PDF
+      const pdf = new jsPDF({
+        orientation: 'portrait',
+        unit: 'mm',
+        format: 'a4',
+        compress: true,
+      });
+
+      // Add to PDF
+      const margin = 10;
+      const pdfWidth = imgWidth - 2 * margin;
+      let heightLeft = imgHeight;
+      let position = margin;
+
+      pdf.addImage(imgData, 'JPEG', margin, position, pdfWidth, imgHeight);
+      heightLeft -= imgHeight - margin;
+
+      while (heightLeft > 0) {
+        position = heightLeft - imgHeight + margin;
+        pdf.addPage();
+        pdf.addImage(imgData, 'JPEG', margin, position, pdfWidth, imgHeight);
+        heightLeft -= 297 - 2 * margin;
+      }
+
+      pdf.save(filename);
+
+      toast.dismiss();
+      toast.success(`Invoice downloaded: ${filename}`);
+    } catch (error) {
+      toast.dismiss();
+      console.error('PDF generation error:', error);
+      toast.error('Failed to generate PDF. Please try again.');
+    }
   };
 
   const handlePrint = () => {
@@ -84,7 +223,11 @@ export function PreviewInvoicePage() {
       </div>
 
       {/* Invoice Preview */}
-      <div className="max-w-4xl mx-auto bg-white rounded-[20px] border border-slate-200 shadow-[0_12px_40px_rgba(0,0,0,0.12)] overflow-hidden">
+      <div
+        id="invoice"
+        ref={invoiceRef}
+        className="max-w-4xl mx-auto bg-white rounded-[20px] border border-slate-200 shadow-[0_12px_40px_rgba(0,0,0,0.12)] overflow-hidden"
+      >
         {/* Invoice Header */}
         <div className="bg-gradient-to-r from-blue-600 to-blue-800 p-8 text-white">
           <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">

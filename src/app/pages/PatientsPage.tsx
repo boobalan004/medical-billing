@@ -71,8 +71,12 @@ export function PatientsPage() {
           >
             <div className="flex items-center justify-between mb-2">
               <p className="text-xs font-semibold text-slate-500 uppercase">{stat.label}</p>
-              <div className={`w-8 h-8 rounded-[10px] bg-${stat.color}-100 flex items-center justify-center`}>
-                <UsersIcon className={`w-4 h-4 text-${stat.color}-600`} />
+              <div className="w-8 h-8 rounded-[10px] flex items-center justify-center" style={{
+                backgroundColor: stat.color === 'blue' ? '#dbeafe' : stat.color === 'green' ? '#dcfce7' : stat.color === 'orange' ? '#fed7aa' : '#f3e8ff'
+              }}>
+                <UsersIcon className="w-4 h-4" style={{
+                  color: stat.color === 'blue' ? '#2563eb' : stat.color === 'green' ? '#22c55e' : stat.color === 'orange' ? '#ea580c' : '#9333ea'
+                }} />
               </div>
             </div>
             <p className="text-2xl md:text-3xl font-bold text-slate-900">{stat.value}</p>
